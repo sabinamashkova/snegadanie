@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Снегадание на Новый год</title>
+<meta name="description" content="Новогодняя командная игра: кати снежный ком, получи предсказание на 2027 год и помоги команде слепить общего снеговика.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Живописная игровая графика: мазки кистью, низкое солнце слева, длинные сиреневые тени вправо, тёплые блики. Палитра своя: яркий синий, белый снег, оранжевый, жёлтый, зелёные ёлки. Шрифт Inter. Одна палитра в обеих темах. */
+:root{color-scheme:dark;--sky:#1b27a8;--snow:#f4f6ff;--ink:#101650;--cob:#2e43e0;--mute:#4651a8;--orange:#ff4d12;--yellow:#ffd83b;--f-body:'Inter','Segoe UI',system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:#fff;font:400 16px/1.5 var(--f-body);overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.09;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -.4'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+.top{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 0}
+.logo{margin:0;font:800 clamp(22px,5vw,28px)/1 var(--f-body);letter-spacing:-.02em;color:var(--yellow);white-space:nowrap;text-shadow:0 2px 0 rgba(20,26,74,.5)}
+.tabs{display:flex;gap:6px}
+.tab{border:0;border-radius:999px;background:transparent;color:#d6dbff;font:500 15px var(--f-body);padding:10px 14px;min-height:44px}
+.tab[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:1}
+.screen.on{display:flex}
+.stage{position:relative;flex:1;min-height:0}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.foot{background:var(--snow);color:var(--ink);padding:6px 16px max(18px,env(safe-area-inset-bottom))}
+.foot>div{width:min(100%,560px);margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.cap{margin:0;font:800 clamp(24px,5.8vw,32px)/1.1 var(--f-body);letter-spacing:-.02em;color:var(--cob);text-wrap:balance;min-height:1.05em}
+.sub{margin:0;color:var(--mute);font-size:16px;text-wrap:balance;min-height:1.5em;white-space:pre-line}
+.balls{display:flex;gap:6px;justify-content:center}
+.balls i{width:14px;height:14px;border-radius:50%;border:2px solid #9fb0ff}
+.balls i.on{background:var(--cob);border-color:var(--cob)}
+.btn{appearance:none;border:0;border-radius:999px;background:var(--orange);color:#fff;font:700 18px var(--f-body);padding:15px 34px;min-height:52px;box-shadow:0 5px 0 #c43405;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c43405}
+.btn:disabled{opacity:.7}
+.btn.big{min-width:min(100%,280px);font-size:20px}
+.link{appearance:none;border:0;background:none;color:var(--cob);font:500 16px var(--f-body);text-decoration:underline;text-underline-offset:4px;padding:10px 6px;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:0 14px;justify-content:center;align-items:center}
+.toast{min-height:1.4em;margin:0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+
+.veil{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,26,74,.5)}
+.veil.on{display:flex}
+.card{position:relative;width:min(100%,420px);background:#ffffff;color:var(--ink);border-radius:6px 22px 8px 24px;padding:30px 24px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:14px 16px 0 rgba(20,26,74,.45);animation:pop .35s ease both}
+@keyframes pop{from{transform:scale(.92) rotate(-2deg);opacity:0}}
+.card h2{margin:0;font:800 26px/1.1 var(--f-body);letter-spacing:-.02em;color:var(--cob);padding-right:30px;text-wrap:balance}
+.card .wish{margin:0;font:500 clamp(19px,5vw,22px)/1.35 var(--f-body);text-wrap:balance}
+.card .note{margin:0;color:var(--mute);font-size:15px}
+.card .btn{align-self:stretch}
+.card .link{align-self:center}
+.card .toast{text-align:center}
+.x{position:absolute;top:6px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:26px;line-height:1}
+
+.jig{animation:jig .16s ease-out}
+@keyframes jig{40%{transform:translateY(3px)}}
+.puff{fill:#fff;animation:puff .55s ease-out forwards}
+@keyframes puff{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="top">
+  <p class="logo">Снегадание</p>
+  <nav class="tabs" aria-label="Разделы">
+    <button class="tab" id="tPlay" aria-pressed="true">Мой ком</button>
+    <button class="tab" id="tMan" aria-pressed="false">Снеговик</button>
+  </nav>
+</header>
+
+<section class="screen on" id="sPlay" aria-label="Твой снежный ком">
+  <div class="stage"><svg id="sv" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>
+  <div class="foot"><div>
+    <p class="cap" id="cap" aria-live="polite">Нажми «Катить ком» 10 раз</p>
+    <p class="sub" id="sub">и узнай, что тебе накатали на 2027</p>
+    <div class="balls" id="balls" aria-hidden="true"></div>
+    <button class="btn big" id="push">Катить ком</button>
+    <div class="row" id="after" hidden>
+      <button class="link" id="again">Перечитать предсказание</button>
+      <button class="link" id="throw1">Поделиться игрой</button>
+    </div>
+    <p class="toast" id="toast1" aria-live="polite"></p>
+  </div></div>
+
+  <div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="wT">
+    <div class="card">
+      <button class="x" id="close" aria-label="Закрыть предсказание">×</button>
+      <h2 id="wT">Твоё предсказание на 2027</h2>
+      <p class="wish" id="wish"></p>
+      <p class="note">Каждый твой клик добавляет снега общему снеговику. Позови коллег помочь с ним.</p>
+      <button class="btn" id="throw2">Поделиться игрой</button>
+      <button class="link" id="toMan">Посмотреть, что получается</button>
+      <p class="toast" id="toast2" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="sMan" aria-label="Снеговик всей команды">
+  <div class="stage"><svg id="sv2" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Снеговик, которого вы лепите вместе с коллегами"></svg></div>
+  <div class="foot"><div>
+    <p class="cap" id="cap2" aria-live="polite"></p>
+    <p class="sub" id="sub2"></p>
+    <button class="btn big" id="back">Катить ком дальше</button>
+    <button class="link" id="throw3">Поделиться игрой</button>
+    <p class="toast" id="toast3" aria-live="polite"></p>
+  </div></div>
+</section>
+
+<script>
+{
+const SHARE_URL=location.origin+location.pathname;
+/* общий снеговик хранится в Supabase; SB_KEY — публичный (publishable / anon) ключ проекта. Пока он пустой, игра работает без общего счёта */
+const SB_URL='https://uqidaopzuxcfmnvhfjnl.supabase.co',SB_KEY='';
+const X=10;
+const WISHES=[
+ 'В 2027-м у тебя получится заработать на своём увлечении, и это вдохновит тебя заняться им ещё серьёзнее.',
+ 'В 2027-м у тебя появится новый повод для праздника и ещё одна дата, которую захочется отмечать каждый год.',
+ 'Однажды вечером тебе позвонит человек, с которым вы не виделись несколько лет. Разговор затянется до ночи.',
+ 'В апреле одна из твоих идей станет реальным проектом. К концу года ты удивишься, как далеко всё зашло.',
+ 'В какой-то четверг вы с друзьями встретитесь на ужин, и с тех пор вы станете ещё ближе.',
+ 'В марте ты найдёшь недорогие билеты в город, который давно хочешь увидеть. На этот раз поездка состоится.',
+ 'В июне ты получишь новость, которой захочется сразу поделиться с близкими. Вечером вы отметите её вместе.',
+ 'В этом году ты услышишь вживую песню, которая много лет была в твоём плейлисте, и запомнишь этот момент.',
+ 'В 2027-м тебе попадётся книга, после которой захочется осуществить давнюю мечту. И у тебя наконец получится.',
+ 'В самолёте ты разговоришься с соседом. Через время вы встретитесь снова, уже в другом городе.',
+ 'В этом году ты обустроишь дома уголок, о котором давно мечтаешь. Он станет твоим любимым местом для отдыха.',
+ 'В сентябре ты найдёшь способ делать за час то, на что раньше уходил почти весь день. Появится время на себя.',
+ 'В этом году тебе повезёт в розыгрыше, на который ты почти не возлагаешь надежд. Приз окажется очень кстати.',
+ 'Ко дню рождения ты наконец купишь вещь, которую давно присматриваешь, и будешь пользоваться ею каждый день.',
+ 'В июне кто-то из коллег напишет, что благодаря твоему совету наконец удалось решить очень непростую задачу.',
+ 'Весной ты решишь вопрос, который много месяцев не давал тебе покоя. Окажется, что всё было гораздо проще.',
+ 'В августе ты увидишь результат усилий, которые до этого казались напрасными, и поймёшь, что всё было не зря.',
+ 'Ты отправишь письмо, которое давно собираешься написать. На следующий день придёт ответ, которого ты ждёшь.',
+ 'В мае ты запишешься на занятие, которое давно хочется попробовать. К осени оно станет твоим любимым хобби.',
+ 'К октябрю ты научишься тому, что в январе кажется почти невозможным. И захочется взяться за что-то сложнее.',
+ 'К осени ты закончишь дело, над которым работаешь уже давно. Отпразднуешь это ужином в любимом ресторане.',
+ 'В этом году у тебя появится своё фирменное блюдо, рецепт которого будет переходить от одних друзей к другим.',
+ 'В декабре ты заглянешь в свой список желаний и увидишь, что как минимум три из них за этот год уже сбылись.',
+ 'Весной вы с кем-то из коллег просидите в кафе до самого закрытия, и из этого вечера вырастет дружба.'
+];
+/* подписи к диаметру кома, в метрах: подпись действует, пока диаметр меньше порога */
+const CAPS=[[.5,'Пока снежок'],[.9,'Покатили!'],[1.3,'Ком уже тебе по пояс'],[1.7,'Теперь и ком и всё по плечу'],[3,'Кто кого теперь катает?'],[5,'Гига ком, что и слона не заметили'],[12,'Ком, тебе на следующей'],[30,'Сдаётся ком с видом на двор'],[120,'Вау! В коме уже три подъезда'],[400,'Франция, это тебе за 1812'],[9000,'Ого, у кома появился свой климат'],[1e12,'Гора Эверест на фоне кома... Это х...']];
+const SAY=['','Пошло, снег липнет','Хорошо катится','Так держать','Уже тяжеловато','Половина пути','Ещё чуть-чуть','Предсказание греется','Почти','Последний толчок'];
+/* подписи к общему снеговику: действует, когда прогресс не меньше порога */
+const MAN=[[0,'Давай слепим снеговика вместе!'],[.01,'Лепим первый ком'],[.34,'Первый ком готов, лепим второй'],[.67,'Лепим голову снеговика'],[.9,'Осталось добавить нос и шляпу'],[1,'Наш снеговик готов!']];
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ru=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?f[2]:b>1&&b<5?f[1]:b===1?f[0]:f[2];};
+const KEY='snegadanie.web.v1';
+const S={me:{id:'',clicks:0,wished:false,t0:0,done:0},others:{clicks:0,players:0,start:0,done:0},goal:500,force:false,uid:null,db:null,screen:'play',angle:0};
+
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S.me.id=String(r.id||'');S.me.clicks=r.clicks|0;S.me.wished=r.wished===true;S.me.t0=+r.t0||0;S.me.done=+r.done||0;}}catch(e){}
+  if(!S.me.id)S.me.id=window.crypto&&crypto.randomUUID?crypto.randomUUID():'l'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);if(S.me.clicks>=X)S.me.wished=true;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.me));}catch(e){}}
+function seeded(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296;};}
+function wish(){const r=seeded(S.uid||S.me.id);return WISHES[Math.floor(r()*WISHES.length)];}
+const total=()=>S.others.clicks+S.me.clicks;
+const players=()=>S.others.players+(S.me.clicks>0?1:0);
+const prog=()=>S.force?1:clamp(total()/S.goal,0,1);
+const f2=v=>v.toFixed(2);
+/* за сколько слепили снеговика: от первого клика первого игрока до клика, которым набрали цель */
+function span(){const a=[S.others.start,S.me.t0].filter(Boolean),b=[S.others.done,S.me.done].filter(Boolean);if(!a.length)return '';
+  const m=Math.max(0,(b.length?Math.min(...b):Date.now())-Math.min(...a))/6e4;let n;
+  if(m<90){n=Math.max(1,Math.round(m));return n+' '+ru(n,['минуту','минуты','минут']);}
+  if(m<2880){n=Math.round(m/60);return n+' '+ru(n,['час','часа','часов']);}
+  n=Math.round(m/1440);return n+' '+ru(n,['день','дня','дней']);}
+
+/* ================= живопись: мазки ================= */
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+/* широкие горизонтальные мазки: плоский мазок + пара тонких следов щетины поверх; рваный край даёт фильтр */
+function brush(r,n,x0,x1,y0,y1,cols,w0,w1,l0,l1,op){let s='';
+  for(let i=0;i<n;i++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),l=l0+r()*(l1-l0),w=w0+r()*(w1-w0),t=(r()-.5)*w*.4,o=op*(.6+r()*.4);
+    s+='<path d="M'+f2(x)+' '+f2(y)+' l'+f2(l)+' '+f2(t)+'" stroke="'+pick(r,cols)+'" stroke-width="'+f2(w)+'" opacity="'+f2(o)+'"/>';
+    for(let j=0;j<2;j++)if(r()<.7)s+='<path d="M'+f2(x+l*r()*.3)+' '+f2(y+(r()-.5)*w*.7)+' l'+f2(l*(.4+r()*.5))+' '+f2(t*.5)+'" stroke="'+pick(r,cols)+'" stroke-width="'+f2(w*(.08+r()*.12))+'" opacity="'+f2(o*.6)+'"/>';}
+  return s;}
+/* фон: небо широкими мазками, тёмная туча со снежными занавесями, тёплая полоса у горизонта, холмы, поле */
+const HZ=206;
+function backdrop(k){const r=seeded('bg'+k);
+  let s='<defs><linearGradient id="sk'+k+'" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="'+HZ+'"><stop offset="0" stop-color="#1b27a8"/><stop offset=".6" stop-color="#2e43e0"/><stop offset="1" stop-color="#5a7cff"/></linearGradient>'+
+   '<linearGradient id="gr'+k+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+HZ+'" x2="0" y2="300"><stop offset="0" stop-color="#c9d3ff"/><stop offset=".4" stop-color="#e6eaff"/><stop offset="1" stop-color="#f4f6ff"/></linearGradient>'+
+   '<linearGradient id="fd'+k+'" gradientUnits="userSpaceOnUse" x1="0" y1="270" x2="0" y2="298"><stop offset="0" stop-color="#f4f6ff" stop-opacity="0"/><stop offset="1" stop-color="#f4f6ff"/></linearGradient>'+
+   '<filter id="rf'+k+'" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .24" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter></defs>';
+  s+='<g filter="url(#rf'+k+')" fill="none"><rect x="-420" y="-420" width="1240" height="'+(420+HZ)+'" fill="url(#sk'+k+')"/>';
+  s+=brush(r,70,-460,760,-420,50,['#1a26a6','#1e2bb2','#2230bd','#2635c6'],14,30,90,280,.9);
+  s+=brush(r,70,-460,760,40,150,['#2a3dd6','#2e43e0','#3549e6','#3c52ee'],10,22,70,220,.85);
+  /* снегопад вдалеке: мягкие изогнутые занавеси под тучей, правая подсвечена закатом */
+  [[-70,0],[120,0],[300,1]].forEach(([cx,warm])=>{for(let i=0;i<14;i++){const x=cx+i*5+r()*3,len=80+r()*40;
+    s+='<path d="M'+f2(x)+' 62 q'+f2(-12-i*.6)+' '+f2(len*.6)+' '+f2(-34-i*.8)+' '+f2(len)+'" stroke="'+pick(r,warm?['#ffa24d','#ff7a3d','#ffd83b']:['#8fa2ff','#b3c0ff','#7f8fff'])+'" stroke-width="'+f2(2.5+r()*3.5)+'" opacity="'+f2(.14+r()*.2)+'"/>';}});
+  s+=brush(r,26,-460,700,46,70,['#141d8c','#1a26a6','#1b27a8'],12,22,90,240,.95);
+  s+=brush(r,46,-460,760,140,198,['#4a66f5','#5a7cff','#7391ff','#93a8ff'],6,13,60,200,.8);
+  s+=brush(r,30,-460,560,172,202,['#ff7a3d','#ffa24d','#ffc247','#ff6f91','#ffd83b'],3,8,50,190,.8);
+  s+='<path d="M-420 '+HZ+' L-120 '+HZ+' Q-60 '+(HZ-13)+' 10 '+(HZ-3)+' Q60 '+(HZ-9)+' 130 '+HZ+' L250 '+HZ+' Q310 '+(HZ-15)+' 380 '+(HZ-4)+' Q430 '+(HZ-8)+' 520 '+HZ+' L820 '+HZ+' L820 '+(HZ+4)+' L-420 '+(HZ+4)+'Z" fill="#6b84ff"/>';
+  s+=brush(r,16,-160,520,HZ-11,HZ-1,['#8fa2ff','#5a74f0','#a9b8ff'],2,4,20,70,.8);
+  s+='<rect x="-420" y="'+HZ+'" width="1240" height="130" fill="url(#gr'+k+')"/>';
+  s+=brush(r,70,-460,760,HZ+3,240,['#b9c5ff','#d3daff','#fff0d0','#c9d3ff','#ffffff'],2,5,50,200,.75);
+  s+=brush(r,60,-460,760,238,300,['#ffffff','#e0e6ff','#d3daff','#fff6e0'],3,8,60,240,.7);
+  s+='</g><rect x="-420" y="270" width="1240" height="30" fill="url(#fd'+k+')"/><rect x="-420" y="298" width="1240" height="400" fill="#f4f6ff"/>';
+  return s;}
+
+/* ком: неровный круг, сиреневая теневая сторона, свет слева сверху, вращающаяся фактура мазков */
+function blobD(seed){const r=seeded('b'+seed),k=16;let d='';
+  for(let i=0;i<=k;i++){const a=i/k*6.2832,rr=1+(r()-.5)*.05,x=Math.cos(a)*rr,y=Math.sin(a)*rr;
+    if(!i)d='M'+f2(x)+' '+f2(y);else{const a0=(i-.5)/k*6.2832;d+=' Q'+f2(Math.cos(a0)*1.025)+' '+f2(Math.sin(a0)*1.025)+' '+f2(x)+' '+f2(y);}}
+  return d+'Z';}
+const BLOB=blobD(1);
+function texture(seed){const r=seeded('t'+seed);let s='';
+  for(let i=0;i<46;i++){const p=Math.sqrt(r())*.9,a=r()*6.2832,x=p*Math.cos(a),y=p*Math.sin(a),l=.12+r()*.26,t=-.6+(r()-.5)*1.1,b=(r()-.5)*.08,c=Math.cos(t),n=Math.sin(t);
+    s+='<path d="M'+f2(x)+' '+f2(y)+' q'+f2(c*l/2-n*b)+' '+f2(n*l/2+c*b)+' '+f2(c*l)+' '+f2(n*l)+'" stroke="'+pick(r,['#ffffff','#e0e6ff','#b3c0ff','#fff0d0','#c9d3ff'])+'" stroke-width="'+f2(.04+r()*.07)+'" stroke-linecap="round" fill="none" opacity="'+f2(.45+r()*.45)+'"/>';}
+  return s;}
+function ball(sfx,seed){
+  return '<path d="'+BLOB+'" fill="#9fb0ff"/><g clip-path="url(#cb'+sfx+')">'+
+   '<ellipse cx=".72" cy=".78" rx=".5" ry=".32" fill="#c6d0ff" opacity=".8"/>'+
+   '<circle cx="-.2" cy="-.22" r="1.04" fill="#fbfbff"/>'+
+      '<g class="tex">'+texture(seed)+'</g>'+
+   '<ellipse cx="-.45" cy="-.52" rx=".34" ry=".18" fill="#fff0c4" opacity=".6" transform="rotate(-38 -.45 -.52)"/></g>';}
+/* длинная тень от низкого солнца: вправо по снегу */
+const shadow=(cx,rx,ry,o)=>'<ellipse cx="'+cx+'" cy="0" rx="'+rx+'" ry="'+ry+'" fill="#7f8fff" opacity="'+(o||.6)+'"/>';
+
+/* человечек 1.6 м: оранжевая куртка, красная шапка, жёлтый шарф; свет слева */
+function person(j,jd,h,hd,sc,arm,sh){return '<g>'+(sh?shadow(1.1,1.15,.08,.55):'')+
+ '<path d="M-.17 0 L-.14 -.62 L.15 -.62 L.18 0 L.05 0 L.01 -.38 L-.04 0Z" fill="#141c7a"/><path d="M.06 -.62 L.15 -.62 L.18 0 L.08 0Z" fill="#0d1358"/>'+
+ '<path d="M-.25 -.58 Q-.28 -1.12 0 -1.16 Q.27 -1.12 .25 -.58Z" fill="'+j+'"/><path d="M.05 -1.14 Q.27 -1.1 .25 -.58 L.06 -.58Z" fill="'+jd+'"/>'+
+ '<path d="M-.17 -.98 q-.04 .16 -.02 .3" stroke="#fff" stroke-width=".05" stroke-linecap="round" fill="none" opacity=".4"/><path d="M-.11 -.52 l.01 .4" stroke="#3c52ee" stroke-width=".04" stroke-linecap="round"/>'+
+ '<circle cx="0" cy="-1.3" r=".17" fill="#f3c9a6"/><path d="M.03 -1.46 A.17 .17 0 0 1 .03 -1.14Z" fill="#d9a882"/>'+
+ '<path d="M-.19 -1.33 Q0 -1.64 .19 -1.33Z" fill="'+h+'"/><path d="M.03 -1.48 Q.15 -1.44 .19 -1.33 L.03 -1.33Z" fill="'+hd+'"/><circle cx="-.02" cy="-1.58" r=".065" fill="#fff"/>'+
+ '<path d="M-.18 -1.14 L.18 -1.14 L.18 -1.06 L-.18 -1.06Z" fill="'+sc+'"/><path d="M.1 -1.1 L.17 -.86" stroke="'+sc+'" stroke-width=".07" stroke-linecap="round"/>'+
+ (arm?'<path d="M.16 -.98 L.5 -.9" stroke="'+jd+'" stroke-width=".11" stroke-linecap="round"/><circle cx=".52" cy="-.9" r=".05" fill="#141c7a"/>':'')+'</g>';}
+const PERSON=person('#ff4d12','#c93608','#ff2e4d','#c41636','#ffd83b',true,true),PERSON_TOP=person('#ff4d12','#c93608','#ff2e4d','#c41636','#ffd83b',true,false);
+const COATS=[['#ff4d12','#c93608','#ff2e4d','#c41636','#ffd83b'],['#ffd83b','#e0ae12','#2e43e0','#1b27a8','#ff4d12'],['#ff2e4d','#c41636','#ffd83b','#e0ae12','#19b8e6'],['#19b8e6','#0e8cc0','#ff4d12','#c93608','#ffd83b'],['#fbfbff','#b9c5ff','#ff2e4d','#c41636','#19b8e6']];
+/* такса 0.35 м */
+const DOG='<g>'+shadow(.5,.6,.05,.55)+'<path d="M-.38 -.12 Q-.4 -.28 -.2 -.28 L.22 -.28 Q.3 -.28 .32 -.34 L.36 -.42 Q.46 -.44 .5 -.34 L.52 -.26 Q.5 -.2 .4 -.2 L.36 -.12Z" fill="#4a2c1c"/><path d="M-.3 -.14 Q0 -.1 .36 -.14 L.36 -.12 L-.36 -.12Z" fill="#2e1a10"/><path d="M-.3 -.12 L-.3 0 M-.18 -.12 L-.18 0 M.2 -.12 L.2 0 M.3 -.12 L.3 0" stroke="#2e1a10" stroke-width=".05"/><path d="M-.38 -.22 L-.5 -.32" stroke="#4a2c1c" stroke-width=".05" stroke-linecap="round"/><path d="M.38 -.38 L.34 -.24" stroke="#2e1a10" stroke-width=".06" stroke-linecap="round"/><circle cx=".44" cy="-.35" r=".018" fill="#fff"/></g>';
+/* ёлка высотой h м: светлая сторона слева, тень справа, снег на ветках */
+function TREE(h,seed){const r=seeded('tr'+seed);let s='<g transform="scale('+h+')">'+shadow(.9,1,.05,.5)+'<rect x="-.035" y="-.14" width=".07" height=".14" fill="#4a2c1c"/>';
+  [[-.12,.42],[-.42,.33],[-.68,.22]].forEach(([y,w],i)=>{const t=y-.34-i*.02,e=' L'+f2(w*.6)+' '+f2(y-.05)+' L'+f2(w*.35)+' '+f2(y+.02)+' L0 '+f2(y-.04);
+    s+='<path d="M0 '+t+' L'+(-w)+' '+y+' L'+f2(-w*.55)+' '+f2(y-.05)+' L'+f2(-w*.3)+' '+f2(y+.02)+' L0 '+f2(y-.04)+' L'+f2(w*.35)+' '+f2(y+.02)+' L'+f2(w*.6)+' '+f2(y-.05)+' L'+w+' '+y+'Z" fill="#16b383"/><path d="M0 '+t+' L'+w+' '+y+e+'Z" fill="#0b7f66"/>';
+    for(let k=0;k<4;k++){const yy=y-.05-r()*.16,wa=w*(yy-t)/(y-t),sd=k%2?1:-1,x=sd*wa*(.15+r()*.6);
+      s+='<path d="M'+f2(x)+' '+f2(yy)+' l'+f2(sd*.07)+' '+f2(.05)+'" stroke="'+(sd<0?'#4fe0aa':'#075f4e')+'" stroke-width=".03" stroke-linecap="round" opacity=".85"/>';}
+    s+='<path d="M'+f2(-w*.8)+' '+f2(y-.04)+' Q'+f2(-w*.3)+' '+f2(y-.1)+' '+f2(w*.1)+' '+f2(y-.06)+'" stroke="#ffffff" stroke-width=".04" stroke-linecap="round" fill="none"/>';});
+  return s+'<path d="M0 -1.04 L-.06 -.9 L.06 -.9Z" fill="#ffffff"/></g>';}
+const HOUSE0='<g>'+shadow(5,6,.3,.5)+'<rect x="-3" y="-4" width="6" height="4" fill="#ff4d12"/><path d="M3 -4 L4.2 -4.6 L4.2 -.4 L3 0Z" fill="#c93608"/><path d="M-3.6 -3.9 L0 -7 L3.6 -3.9Z" fill="#fbfbff"/><path d="M0 -7 L3.6 -3.9 L4.8 -4.5 L1.2 -7.4Z" fill="#a9b8ff"/><rect x="-.6" y="-2.4" width="1.2" height="2.4" fill="#141c7a"/><rect x="-2.3" y="-3.2" width="1.1" height="1" fill="#ffd83b"/><rect x="1.2" y="-3.2" width="1.1" height="1" fill="#ffd83b"/><path d="M-3.3 -4 Q0 -3.6 3.3 -4" stroke="#fff" stroke-width=".25" fill="none"/></g>';
+const HOUSE=(()=>{const r=seeded('house');let d='';
+  for(let i=0;i<10;i++){const y=-3.7+r()*3.4,x=-2.8+r()*3.4,l=Math.min(.8+r()*1.8,2.8-x);d+='<path d="M'+f2(x)+' '+f2(y)+' l'+f2(l)+' '+f2((r()-.5)*.1)+'" stroke="'+pick(r,['#ff7a3d','#e03f0c','#ff6a2c'])+'" stroke-width="'+f2(.12+r()*.14)+'" stroke-linecap="round" opacity=".8"/>';}
+  let k='';for(let i=0;i<5;i++){const u=.15+r()*.7,x=-3.2*(1-u)+r()*.6,y=-4.1-u*2.6+.5;k+='<path d="M'+f2(x)+' '+f2(y)+' l'+f2(.5+r()*.6)+' '+f2(-.35-r()*.3)+'" stroke="#d3daff" stroke-width=".14" stroke-linecap="round" opacity=".8"/>';}
+  return HOUSE0.replace('<rect x="-.6"',d+'<rect x="-.6"').replace('<path d="M-3.3 -4',k+'<path d="M-3.3 -4');})();
+
+/* ================= экран «Ком» ================= */
+const CX=200,GY=262;
+const dOf=n=>n<=X?.4*Math.pow(1.36,n):Math.min(2e5,.4*Math.pow(1.36,X)*Math.pow(1.12,n-X));
+let dCur=dOf(0),tw=0,cxNow=CX,W,B,BS,P,T;
+function buildPlay(){
+  $('sv').innerHTML='<defs><clipPath id="cbA"><path d="'+BLOB+'"/></clipPath></defs>'+backdrop('A')+
+   '<g id="J"><g id="W"><g transform="translate(-16,0)">'+HOUSE+'</g><g transform="translate(14,0)">'+TREE(5,1)+'</g><g transform="translate(-7,0)">'+TREE(3,2)+'</g><g transform="translate(8,0)">'+TREE(2.2,3)+'</g>'+
+   '<g id="BS">'+shadow(1.5,2.6,.2,.6)+'</g><g id="P"><g id="pa">'+PERSON+'</g><g id="pb">'+DOG+'</g></g><g id="B">'+ball('A',3)+'</g><g id="P2"><g id="ta">'+PERSON_TOP+'</g><g id="tb">'+DOG+'</g></g></g></g><g id="puffs"></g>';
+  W=$('W');B=$('B');BS=$('BS');P=$('P');T=B.querySelector('.tex');
+}
+function paint(d){
+  const r=d/2,rpx=Math.min(95,24+34*r),sc=Math.min(70,rpx/r);
+  cxNow=CX+45*clamp((2.6-d)/.8,0,1); /* пока ком маленький, сдвигаем сцену вправо, чтобы такса не уходила за край */
+  W.setAttribute('transform','translate('+f2(cxNow)+','+GY+') scale('+sc+')');
+  B.setAttribute('transform','translate(0,'+(-r)+') scale('+r+')');
+  BS.setAttribute('transform','scale('+r+')');
+  T.setAttribute('transform','rotate('+S.angle+')');
+  /* пока ком меньше человечка, тот толкает его слева; потом гуляет по верху с таксой */
+  const low=d<2.4;P.style.display=low?'':'none';$('P2').style.display=low?'none':'';
+  if(low){$('pa').setAttribute('transform','translate('+(-r-.45)+',0)');$('pb').setAttribute('transform','translate('+(-r-1.3)+',0)');}
+  else{const k=Math.max(1,7/sc);$('ta').setAttribute('transform','translate('+(-r*.2)+','+(-d*.995)+') scale('+k+')');$('tb').setAttribute('transform','translate('+(r*.16)+','+(-d*.99)+') scale('+k+')');}
+}
+/* снежные брызги из-под кома при толчке */
+function puff(){if(still)return;const g=$('puffs'),r=Math.min(95,24+17*dCur);
+  for(let i=0;i<5;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','ellipse');c.setAttribute('class','puff');
+    c.setAttribute('cx',f2(cxNow-r*(.45+Math.random()*.6)));c.setAttribute('cy',f2(GY-1-Math.random()*4));c.setAttribute('rx',f2(2+Math.random()*3.5));c.setAttribute('ry',f2(1.4+Math.random()*2));
+    c.style.setProperty('--dx',f2(-12-Math.random()*20)+'px');c.style.setProperty('--dy',f2(-6-Math.random()*16)+'px');g.appendChild(c);setTimeout(()=>c.remove(),600);}}
+function tween(to){const from=dCur,t0=performance.now(),id=++tw;
+  const step=t=>{if(id!==tw)return;const k=clamp((t-t0)/380,0,1),e=1-(1-k)**3;dCur=from*Math.pow(to/from,e);paint(dCur);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+function fmt(m){return m<1?Math.round(m*100)+' см':m<10?m.toFixed(1).replace('.',',')+' м':m<1000?Math.round(m)+' м':(m/1000).toFixed(m<1e4?1:0).replace('.',',')+' км';}
+function capFor(d){for(const [k,t] of CAPS)if(d<k)return t;return CAPS[CAPS.length-1][1];}
+function hud(){
+  const n=S.me.clicks,p=Math.min(n,X),d=dOf(n);
+  $('balls').innerHTML=Array.from({length:X},(_,i)=>'<i class="'+(i<p?'on':'')+'"></i>').join('');
+  $('balls').hidden=S.me.wished;
+  if(n===0){$('cap').textContent='Нажми «Катить ком» '+X+' раз';$('sub').textContent='и узнай, что тебе накатали на 2027';}
+  else{$('cap').textContent=capFor(d);$('sub').textContent=S.me.wished?'Твой ком вырос до '+fmt(d)+'. И общий снеговик растёт вместе с ним!':SAY[p%SAY.length]+' · '+fmt(d);}
+  $('after').hidden=!S.me.wished;
+}
+let wT=0,busy=false;
+async function sync(){if(!SB_KEY||busy)return;busy=true;
+  try{const r=await fetch(SB_URL+'/rest/v1/rpc/kom_sync',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:S.me.id,p_clicks:S.me.clicks})});
+    if(r.ok){const v=await r.json()||{},k=v.my|0;
+      if(k>S.me.clicks){S.me.clicks=k;if(k>=X)S.me.wished=true;save();if(S.screen==='play'){dCur=dOf(k);paint(dCur);hud();}}
+      S.others.clicks=Math.max(0,v.others_clicks|0);S.others.players=Math.max(0,v.others_players|0);
+      if((v.goal|0)>0)S.goal=v.goal|0;S.force=v.force===true;S.others.start=+v.start||0;S.others.done=+v.done||0;
+      if(S.screen==='man'){paintMan(prog());intensity=prog()>=1?2.4:1;}}
+  }catch(e){}busy=false;}
+function remote(now){if(!SB_KEY)return;clearTimeout(wT);wT=setTimeout(sync,now?0:800);}
+function push(){
+  S.me.clicks++;S.angle+=38;
+  const first=!S.me.wished&&S.me.clicks>=X;if(first)S.me.wished=true;
+  if(!S.me.t0)S.me.t0=Date.now();
+  save();remote(first);
+  const s=$('J');s.classList.remove('jig');void s.getBoundingClientRect();s.classList.add('jig');
+  puff();tween(dOf(S.me.clicks));hud();
+  if(first){$('push').disabled=true;setTimeout(()=>{$('push').disabled=false;openWish();},650);}
+}
+function openWish(){$('wish').textContent=wish();$('toast2').textContent='';$('veil').classList.add('on');$('throw2').focus();}
+function closeWish(){$('veil').classList.remove('on');}
+
+/* ================= экран «Снеговик» ================= */
+function buildMan(){
+  const b=id=>'<g id="'+id+'">'+ball('B',id.length+id.charCodeAt(1))+'</g>';
+  $('sv2').innerHTML='<defs><clipPath id="cbB"><path d="'+BLOB+'"/></clipPath></defs>'+backdrop('B')+
+   '<g transform="translate(200,'+GY+') scale(.92)"><g id="crowd"></g><g id="msh"></g>'+
+   '<g id="arms"><path d="M-.85 -.1 L-2.1 -.85 M-1.6 -.55 L-1.85 -1.05 M-1.6 -.55 L-2.05 -.45 M.85 -.1 L2.1 -.85 M1.6 -.55 L1.9 -1.02" stroke="#4a2c1c" stroke-width=".08" stroke-linecap="round" fill="none"/></g>'+
+   b('m1')+b('m2')+
+   '<g id="btns"><circle cx="-.05" cy="-.42" r=".085" fill="#141c7a"/><circle cx="-.07" cy="-.05" r=".085" fill="#141c7a"/><circle cx="-.05" cy=".32" r=".085" fill="#141c7a"/></g>'+
+   b('m3')+
+   '<g id="face"><circle cx="-.36" cy="-.22" r=".12" fill="#101650"/><circle cx=".28" cy="-.22" r=".12" fill="#101650"/><circle cx="-.4" cy="-.26" r=".035" fill="#fff"/><circle cx=".24" cy="-.26" r=".035" fill="#fff"/>'+
+    '<g fill="#101650"><circle cx="-.42" cy=".32" r=".055"/><circle cx="-.22" cy=".42" r=".055"/><circle cx="0" cy=".45" r=".055"/><circle cx=".2" cy=".41" r=".055"/></g></g>'+
+   '<g id="nose"><path d="M-.04 -.02 L1.15 .14 L-.04 .22Z" fill="#ff4d12"/><path d="M-.04 .1 L1.15 .14 L-.04 .22Z" fill="#c93608"/><path d="M.3 .02 L.33 .14 M.6 .07 L.62 .15" stroke="#c93608" stroke-width=".03"/></g>'+
+   '<g id="hat" transform="rotate(-8)"><path d="M-.85 -.72 L-.62 -1.95 L.62 -1.95 L.85 -.72Z" fill="#ff4d12"/><path d="M.22 -.72 L.28 -1.95 L.62 -1.95 L.85 -.72Z" fill="#c93608"/><ellipse cx="0" cy="-1.95" rx=".62" ry=".09" fill="#ff7a3d"/><path d="M-.88 -.72 L.88 -.72" stroke="#c43405" stroke-width=".09" stroke-linecap="round"/><path d="M-.55 -1.6 Q-.62 -1.1 -.66 -.85" stroke="#ff9a66" stroke-width=".06" fill="none" opacity=".8"/></g>'+
+   '</g>';
+}
+function paintMan(p){
+  const parts=[['m1',0,.34,60],['m2',.34,.67,42],['m3',.67,.9,30]],c={};
+  let y=0;
+  parts.forEach(([id,a,b,R])=>{const k=clamp((p-a)/(b-a),0,1),r=k>0?R*(.25+.75*k):0,g=$(id);
+    g.style.display=r>0?'':'none';const cy=y-r*.92;c[id]=[cy,r];
+    g.setAttribute('transform','translate(0,'+f2(cy)+') scale('+f2(r)+')');if(r>0)y-=r*1.78;});
+  const [c1,r1]=c.m1,[c2,r2]=c.m2,[c3,r3]=c.m3;
+  $('msh').innerHTML=r1?'<g transform="scale('+f2(r1)+')">'+shadow(1.6,2.9,.2,.5)+'</g>':'';
+  const at=(id,cy,r,show)=>{const g=$(id);g.style.display=show?'':'none';if(show)g.setAttribute('transform','translate(0,'+f2(cy)+') scale('+f2(r)+')'+(id==='hat'?' rotate(-8)':''));};
+  at('arms',c2,r2,p>=.67);at('btns',c2,r2,p>=.67);
+  at('face',c3,r3,p>=.85);at('nose',c3,r3,p>=.95);at('hat',c3,r3,p>=1);
+  const n=Math.min(players(),16),rc=seeded('crowd'),ppl=[];
+  for(let i=0;i<n;i++){const s=i%2?-1:1,j=Math.floor(i/2),row=Math.floor(j/4),x=s*(76+(j%4)*12+row*6+rc()*5),c=COATS[Math.floor(rc()*COATS.length)];
+    ppl.push([row+rc()*.5,'<g transform="translate('+f2(x)+','+f2(-row*11-rc()*4)+') scale('+f2(27*(1-row*.2)*(.9+rc()*.2))+')">'+person(c[0],c[1],c[2],c[3],c[4],false,true)+'</g>']);}
+  if(n>=3)ppl.push([-1,'<g transform="translate(-66,3) scale(24)">'+DOG+'</g>']);
+  $('crowd').innerHTML=ppl.sort((a,b)=>b[0]-a[0]).map(p=>p[1]).join('');
+  let mt=MAN[0][1];for(const [k,t] of MAN)if(p>=k)mt=t;$('cap2').textContent=mt;
+  const pl=players();
+  if(p>=1){const tm=span();$('sub2').textContent='Наш снеговик готов! Вместе мы слепили его'+(tm?' за '+tm:'')+'.\nВсего участников: '+pl;$('back').textContent='Катить ком дальше';}
+  else{$('sub2').textContent='Готов на '+Math.round(p*100)+'% · '+pl+' '+ru(pl,['коллега лепит', 'коллеги лепят', 'коллег лепят']);$('back').textContent='Катить ком дальше';}
+}
+
+/* ================= снежок коллеге ================= */
+function shareText(){return 'Лови снежок! Мы лепим большого снеговика всей командой и уже собрали его на '+Math.round(prog()*100)+'%. Катай свой снежный ком, помоги нам закончить снеговика и получи предсказание на 2027 год.'+(SHARE_URL?' '+SHARE_URL:'');}
+function throwBall(out){
+  const done=ok=>{$(out).textContent=ok?'Скопировано! Теперь закинуть в коллегу':'Ой, попробуй вручную: '+shareText();};
+  try{navigator.clipboard.writeText(shareText()).then(()=>done(true),()=>done(false));}catch(e){done(false);}
+}
+
+/* ================= переходы ================= */
+function go(s){S.screen=s;$('sPlay').classList.toggle('on',s==='play');$('sMan').classList.toggle('on',s==='man');
+  $('tPlay').setAttribute('aria-pressed',s==='play');$('tMan').setAttribute('aria-pressed',s==='man');
+  if(s==='play'){dCur=dOf(S.me.clicks);paint(dCur);hud();}else{closeWish();paintMan(prog());}
+  intensity=s==='man'&&prog()>=1?2.4:1;fit();}
+
+/* ================= общий прогресс ================= */
+function initRemote(){if(!SB_KEY)return;sync();
+  setInterval(()=>{if(!document.hidden)sync();},5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});}
+
+/* ================= снег поверх ================= */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let intensity=1,lim=1e9;const cv=$('snow'),cx=cv.getContext('2d');let w=0,h=0,dpr=1,fl=[];
+function size(){dpr=Math.min(devicePixelRatio||1,2);w=cv.width=Math.round(innerWidth*dpr);h=cv.height=Math.round(innerHeight*dpr);
+  cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';fl=[];const n=Math.round(innerWidth*innerHeight/14000);
+  for(let i=0;i<n;i++)fl.push({x:Math.random()*w,y:Math.random()*h,r:(1.2+Math.random()*2.8)*dpr,s:.2+Math.random()*.5,d:Math.random()*6.28,o:.5+Math.random()*.5});}
+function draw(){cx.clearRect(0,0,w,h);
+  for(const f of fl){f.y+=f.s*dpr*intensity;f.d+=.008;f.x+=Math.sin(f.d)*.25*dpr;if(f.y>Math.min(h,lim)+8){f.y=-8;f.x=Math.random()*w;}
+    cx.globalAlpha=f.o*clamp((lim-f.y)/(36*dpr),0,1);cx.fillStyle='#fff';cx.beginPath();cx.ellipse(f.x,f.y,f.r*1.4,f.r,0,0,6.283);cx.fill();}cx.globalAlpha=1;}
+function loop(){draw();requestAnimationFrame(loop);}
+function limit(){const b=$(S.screen==='play'?'sPlay':'sMan').querySelector('.stage').getBoundingClientRect();lim=(b.bottom||innerHeight)*dpr;}
+function fit(){for(const id of ['sv','sv2']){const el=$(id),b=el.parentNode.getBoundingClientRect();if(!b.height)continue;const vw=clamp(300*b.width/b.height,250,400);el.setAttribute('viewBox',f2(200-vw/2)+' 0 '+f2(vw)+' 300');}limit();}
+const roFit=new ResizeObserver(fit);
+
+/* ================= старт ================= */
+load();buildPlay();buildMan();
+size();addEventListener('resize',size);roFit.observe($('sv').parentNode);roFit.observe($('sv2').parentNode);if(still)draw();else loop();
+$('push').addEventListener('click',push);
+$('close').addEventListener('click',()=>{closeWish();$('push').focus();});
+$('veil').addEventListener('click',e=>{if(e.target===$('veil'))closeWish();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('veil').classList.contains('on')){closeWish();$('push').focus();}});
+$('again').addEventListener('click',openWish);
+$('toMan').addEventListener('click',()=>go('man'));
+$('tPlay').addEventListener('click',()=>go('play'));$('tMan').addEventListener('click',()=>go('man'));
+$('back').addEventListener('click',()=>go('play'));
+$('throw1').addEventListener('click',()=>throwBall('toast1'));
+$('throw2').addEventListener('click',()=>throwBall('toast2'));
+$('throw3').addEventListener('click',()=>throwBall('toast3'));
+go('play');
+initRemote();
+if(location.hostname==='localhost')window.__k={S,go,paintMan,sync,span,set:n=>{S.me.clicks=n;S.me.wished=n>=X;S.angle=n*38;go(S.screen);}};
+}
+</script>
+</body>
+</html>
